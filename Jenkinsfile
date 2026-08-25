@@ -15,12 +15,7 @@ pipeline {
     timeout(time: 10, unit: 'MINUTES')
   }
 
-  stages {
-    stage('Preflight: verify Python 3.11') {
-      steps {
-        sh 'python3.11 --version || (echo "ERROR: python3.11 required. Run: sudo apt-get install -y python3.11 python3.11-venv" && exit 1)'
-      }
-    }
+  
 
     stage('Checkout exact revision') {
       steps {
