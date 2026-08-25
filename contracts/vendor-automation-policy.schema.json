@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/git-pipeline/vendor-automation-policy.schema.json",
+  "title": "Vendor automation policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "automation_id",
+    "repository_id",
+    "enabled",
+    "mutations_enabled",
+    "labels",
+    "required_check_names",
+    "llm",
+    "principals"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "automation_id": {"type": "string", "pattern": "^va_[A-Za-z0-9_-]{16,64}$"},
+    "repository_id": {"type": "integer", "minimum": 1},
+    "enabled": {"type": "boolean"},
+    "mutations_enabled": {"type": "boolean"},
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intake", "triage", "authoring", "review", "merge_ready", "verifying", "complete", "hold"],
+      "properties": {
+        "intake": {"$ref": "#/$defs/label"},
+        "triage": {"$ref": "#/$defs/label"},
+        "authoring": {"$ref": "#/$defs/label"},
+        "review": {"$ref": "#/$defs/label"},
+        "merge_ready": {"$ref": "#/$defs/label"},
+        "verifying": {"$ref": "#/$defs/label"},
+        "complete": {"$ref": "#/$defs/label"},
+        "hold": {"$ref": "#/$defs/label"}
+      }
+    },
+    "required_check_names": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[ -~]+$"}
+    },
+    "llm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["automatic_calls_enabled", "allowed_roles", "max_context_bytes", "max_output_bytes", "receipt_required", "credential_access", "mutation_access", "tool_network_access"],
+      "properties": {
+        "automatic_calls_enabled": {"type": "boolean"},
+        "allowed_roles": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"enum": ["triager", "author", "reviewer"]}},
+        "max_context_bytes": {"type": "integer", "minimum": 1024, "maximum": 262144},
+        "max_output_bytes": {"type": "integer", "minimum": 256, "maximum": 32768},
+        "receipt_required": {"const": true},
+        "credential_access": {"const": false},
+        "mutation_access": {"const": false},
+        "tool_network_access": {"const": false}
+      }
+    },
+    "principals": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "actor_id", "actor_kind", "app_lane"],
+        "properties": {
+          "role": {"enum": ["observer", "triager", "author", "reviewer", "merger", "verifier"]},
+          "actor_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:@/-]{2,127}$"},
+          "actor_kind": {"enum": ["human", "llm-agent", "service"]},
+          "app_lane": {"enum": ["observer", "triager", "author", "reviewer", "merger"]}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "label": {"type": "string", "minLength": 3, "maxLength": 50, "pattern": "^pipeline:[a-z][a-z0-9-]*$"}
+  }
+}

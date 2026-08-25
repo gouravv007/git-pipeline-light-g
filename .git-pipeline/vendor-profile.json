@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "vp_H3mK8sVq2Zx7Tc4Wp9Ld",
+  "channel_id": "vc_6Dx4qEwsp9Jm2RkT7NfB",
+  "source_repository": {
+    "provider": "github",
+    "repository_id": 1001,
+    "owner": "vendor-example",
+    "name": "example-product-light"
+  },
+  "workflow": {
+    "default_branch": "main",
+    "require_pull_request": true,
+    "deny_direct_default_push": true,
+    "require_exact_head_review": true,
+    "require_distinct_author_reviewer": true,
+    "require_independent_post_merge_verifier": true,
+    "required_check_names": ["Quality gates", "Clean package install"],
+    "allowed_merge_methods": ["squash"]
+  },
+  "agent_automation": {
+    "enabled": true,
+    "proof_required": true,
+    "model_receipt_required": true,
+    "roles": [
+      {"role": "author", "actor_id": "vendor-author-agent", "actor_kind": "llm-agent"},
+      {"role": "reviewer", "actor_id": "vendor-review-agent", "actor_kind": "llm-agent"},
+      {"role": "merger", "actor_id": "vendor-merge-service", "actor_kind": "service"},
+      {"role": "verifier", "actor_id": "vendor-verify-agent", "actor_kind": "llm-agent"}
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "automation_id": "va_example_vendor_01",
+  "repository_id": 1001,
+  "enabled": true,
+  "mutations_enabled": false,
+  "labels": {
+    "intake": "pipeline:intake",
+    "triage": "pipeline:triage",
+    "authoring": "pipeline:authoring",
+    "review": "pipeline:review",
+    "merge_ready": "pipeline:merge-ready",
+    "verifying": "pipeline:verifying",
+    "complete": "pipeline:complete",
+    "hold": "pipeline:hold"
+  },
+  "required_check_names": ["Quality gates", "Clean package install"],
+  "llm": {
+    "automatic_calls_enabled": true,
+    "allowed_roles": ["triager", "author", "reviewer"],
+    "max_context_bytes": 262144,
+    "max_output_bytes": 32768,
+    "receipt_required": true,
+    "credential_access": false,
+    "mutation_access": false,
+    "tool_network_access": false
+  },
+  "principals": [
+    {"role": "observer", "actor_id": "vendor-observer-service", "actor_kind": "service", "app_lane": "observer"},
+    {"role": "triager", "actor_id": "vendor-triage-agent", "actor_kind": "llm-agent", "app_lane": "triager"},
+    {"role": "author", "actor_id": "vendor-author-agent", "actor_kind": "llm-agent", "app_lane": "author"},
+    {"role": "reviewer", "actor_id": "vendor-review-agent", "actor_kind": "llm-agent", "app_lane": "reviewer"},
+    {"role": "merger", "actor_id": "vendor-merge-service", "actor_kind": "service", "app_lane": "merger"},
+    {"role": "verifier", "actor_id": "vendor-verify-agent", "actor_kind": "llm-agent", "app_lane": "observer"}
+  ]
+}
