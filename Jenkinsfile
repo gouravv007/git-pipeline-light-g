@@ -2,6 +2,12 @@ pipeline {
   // agent { label 'git-pipeline-untrusted-linux' }  // restore this for production
   agent any
 
+  environment {
+    // The offline wheel bundle is compiled for Python 3.11 (cp311).
+    // Set this to the python3.11 binary on the agent.
+    PYTHON = 'python3.11'
+  }
+
   options {
     disableConcurrentBuilds(abortPrevious: true)
     skipDefaultCheckout(true)
@@ -10,6 +16,12 @@ pipeline {
   }
 
   stages {
+    stage('Preflight: verify Python 3.11') {
+      steps {
+        sh 'python3.11 --version || (echo "ERROR: python3.11 required. Run: sudo apt-get install -y python3.11 python3.11-venv" && exit 1)'
+      }
+    }
+
     stage('Checkout exact revision') {
       steps {
         script {
