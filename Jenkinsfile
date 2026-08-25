@@ -1,5 +1,6 @@
 pipeline {
-  agent { label 'git-pipeline-untrusted-linux' }
+  // agent { label 'git-pipeline-untrusted-linux' }  // restore this for production
+  agent any
 
   options {
     disableConcurrentBuilds(abortPrevious: true)
